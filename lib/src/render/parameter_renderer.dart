@@ -156,11 +156,12 @@ abstract class ParameterRenderer {
     }
     if (optionalPositionalParams.isNotEmpty) {
       closingBracket = ']';
+      var trailingText =
+          namedParams.isNotEmpty ? '], {' : (isMultiline ? ', ' : '');
 
       for (var p in optionalPositionalParams) {
-        var suffix = isMultiline || !identical(p, optionalPositionalParams.last)
-            ? ', '
-            : '';
+        var suffix =
+            identical(p, optionalPositionalParams.last) ? trailingText : ', ';
         buffer.write(
             _renderParameter(p, showMetadata: showMetadata, suffix: suffix));
       }
