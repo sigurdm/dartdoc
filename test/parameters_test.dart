@@ -596,6 +596,152 @@ class D extends C {
       '''));
     });
 
+    test('test_mixedOptionalParameters_withRequiredPositional', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        '''
+/// Uses [a], [b], and [c].
+void f(int a, [int b = 1], {required int c, int d = 2}) {}
+''',
+        additionalArguments: ['--enable-experiment=mixed-optional-parameters'],
+      );
+      var f = library.functions.named('f');
+
+      expect(
+        f.documentationAsHtml,
+        '<p>Uses <code>a</code>, <code>b</code>, and <code>c</code>.</p>',
+      );
+      expect(f.linkedParams, matchesCompressed(r'''
+        <span class="parameter" id="f-param-a">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">a</span>, \[
+        </span>
+        <span class="parameter" id="f-param-b">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">b</span> =
+          <span class="default-value">1</span>\], \{
+        </span>
+        <span class="parameter" id="f-param-c">
+          <span>required</span>
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">c</span>,
+        </span>
+        <span class="parameter" id="f-param-d">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">d</span> =
+          <span class="default-value">2</span>
+        </span>
+        \}
+      '''));
+      expect(f.linkedParamsLines, matchesCompressed(r'''
+        <ol class="parameter-list">
+          <li><span class="parameter" id="f-param-a">
+            <span class="type-annotation">
+              <a href=".*/dart-core/int-class\.html">int</a>
+            </span>
+            <span class="parameter-name">a</span>, \[
+          </span></li>
+          <li><span class="parameter" id="f-param-b">
+            <span class="type-annotation">
+              <a href=".*/dart-core/int-class\.html">int</a>
+            </span>
+            <span class="parameter-name">b</span> =
+            <span class="default-value">1</span>\], \{
+          </span></li>
+          <li><span class="parameter" id="f-param-c">
+            <span>required</span>
+            <span class="type-annotation">
+              <a href=".*/dart-core/int-class\.html">int</a>
+            </span>
+            <span class="parameter-name">c</span>,
+          </span></li>
+          <li><span class="parameter" id="f-param-d">
+            <span class="type-annotation">
+              <a href=".*/dart-core/int-class\.html">int</a>
+            </span>
+            <span class="parameter-name">d</span> =
+            <span class="default-value">2</span>,
+          </span></li>
+        </ol>\}
+      '''));
+    });
+
+    test('test_mixedOptionalParameters_withoutRequiredPositional', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        '''
+void f([int a = 1, int b = 2], {int c = 3}) {}
+''',
+        additionalArguments: ['--enable-experiment=mixed-optional-parameters'],
+      );
+      var f = library.functions.named('f');
+
+      expect(f.linkedParams, matchesCompressed(r'''
+        \[
+        <span class="parameter" id="f-param-a">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">a</span> =
+          <span class="default-value">1</span>,
+        </span>
+        <span class="parameter" id="f-param-b">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">b</span> =
+          <span class="default-value">2</span>\], \{
+        </span>
+        <span class="parameter" id="f-param-c">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">c</span> =
+          <span class="default-value">3</span>
+        </span>
+        \}
+      '''));
+    });
+
+    test('test_mixedOptionalParameters_functionType', () async {
+      var library = await testBase.bootPackageWithLibrary(
+        '''
+typedef F = void Function(int a, [int b], {required int c});
+''',
+        additionalArguments: ['--enable-experiment=mixed-optional-parameters'],
+      );
+      var typedef = library.typedefs.named('F');
+
+      expect(typedef.linkedParams, matchesCompressed(r'''
+        <span class="parameter" id="param-a">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">a</span>, \[
+        </span>
+        <span class="parameter" id="param-b">
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">b</span>\], \{
+        </span>
+        <span class="parameter" id="param-c">
+          <span>required</span>
+          <span class="type-annotation">
+            <a href=".*/dart-core/int-class\.html">int</a>
+          </span>
+          <span class="parameter-name">c</span>
+        </span>
+        \}
+      '''));
+    });
+
     test('test_superParameter_positional_required', () async {
       var library = await testBase.bootPackageWithLibrary('''
 class C {
